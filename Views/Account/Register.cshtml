@@ -1,0 +1,81 @@
+﻿@model EgitimPlatformu.Models.ViewModels.Account.RegisterViewModel
+@{
+    ViewData["Title"] = "Kayıt Ol";
+}
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow-lg">
+            <div class="card-header bg-primary text-white text-center">
+                <h3 class="mb-0"><i class="bi bi-person-plus-fill me-2"></i>@ViewData["Title"]</h3>
+            </div>
+            <div class="card-body p-4">
+                <p class="text-center text-muted mb-4">Yeni bir hesap oluşturarak öğrenmeye başlayın!</p>
+                <form asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <div class="form-floating mb-3">
+                        <input asp-for="FirstName" class="form-control" placeholder="Adınız" />
+                        <label asp-for="FirstName"></label>
+                        <span asp-validation-for="FirstName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <input asp-for="LastName" class="form-control" placeholder="Soyadınız" />
+                        <label asp-for="LastName"></label>
+                        <span asp-validation-for="LastName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <input asp-for="Email" class="form-control" placeholder="E-posta Adresiniz" />
+                        <label asp-for="Email"></label>
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <input asp-for="Password" class="form-control" placeholder="Şifreniz" />
+                        <label asp-for="Password"></label>
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-floating mb-4">
+                        <input asp-for="ConfirmPassword" class="form-control" placeholder="Şifrenizi Tekrar Girin" />
+                        <label asp-for="ConfirmPassword"></label>
+                        <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="SelectedRole" class="form-label"></label>
+                        <div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" asp-for="SelectedRole" id="roleOgrenci" value="Ogrenci" checked>
+                                <label class="form-check-label" for="roleOgrenci">Öğrenci Olarak Kaydol</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" asp-for="SelectedRole" id="roleOgretmen" value="Ogretmen">
+                                <label class="form-check-label" for="roleOgretmen">Eğitmen Olarak Kaydol</label>
+                            </div>
+                        </div>
+                        <span asp-validation-for="SelectedRole" class="text-danger small"></span>
+                    </div>
+
+
+
+
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg"><i class="bi bi-check-circle-fill me-2"></i>Kayıt Ol</button>
+                    </div>
+                </form>
+            </div>
+            <div class="card-footer text-center py-3">
+                <small class="text-muted">
+                    Zaten bir hesabınız var mı? <a asp-action="Login" asp-route-returnurl="@ViewData["ReturnUrl"]">Giriş Yapın</a>
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

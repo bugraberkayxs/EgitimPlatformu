@@ -1,0 +1,77 @@
+﻿@model EgitimPlatformu.Models.ViewModels.Course.CheckoutViewModel
+@* YUKARIDAKİ @model DİREKTİFİ ÇOK ÖNEMLİ! *@
+@{
+    ViewData["Title"] = "Ödeme Sayfası - " + Model.CourseTitle;
+}
+
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow-lg">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="bi bi-credit-card-fill me-2"></i>Ödeme Bilgileri</h4>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <img src="@(Model.CoverImageUrl ?? "/images/default_course_cover.png")" class="img-fluid rounded" alt="@Model.CourseTitle">
+                        </div>
+                        <div class="col-md-8">
+                            <h5>@Model.CourseTitle</h5>
+                            <p class="lead fw-bold text-success">Fiyat: @Model.Price.ToString("C2")</p>
+                        </div>
+                    </div>
+                    <hr>
+                    <form asp-action="ProcessPayment" asp-controller="Course" method="post">
+                        @Html.AntiForgeryToken()
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                        <input type="hidden" asp-for="CourseId" />
+                        <input type="hidden" asp-for="CourseTitle" />
+                        <input type="hidden" asp-for="Price" />
+                        <input type="hidden" asp-for="CoverImageUrl" />
+
+                        <div class="form-floating mb-3">
+                            <input asp-for="CardHolderName" class="form-control" placeholder="Kart Sahibinin Adı Soyadı" />
+                            <label asp-for="CardHolderName"></label>
+                            <span asp-validation-for="CardHolderName" class="text-danger small"></span>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input asp-for="CardNumber" class="form-control" placeholder="Kart Numarası" />
+                            <label asp-for="CardNumber"></label>
+                            <span asp-validation-for="CardNumber" class="text-danger small"></span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-7">
+                                <div class="form-floating mb-3">
+                                    <input asp-for="ExpiryDate" class="form-control" placeholder="AA/YY" />
+                                    <label asp-for="ExpiryDate"></label>
+                                    <span asp-validation-for="ExpiryDate" class="text-danger small"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-5">
+                                <div class="form-floating mb-3">
+                                    <input asp-for="Cvv" class="form-control" placeholder="CVV" />
+                                    <label asp-for="Cvv"></label>
+                                    <span asp-validation-for="Cvv" class="text-danger small"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="bi bi-shield-check-fill me-2"></i>Ödemeyi Tamamla ve Kaydol
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

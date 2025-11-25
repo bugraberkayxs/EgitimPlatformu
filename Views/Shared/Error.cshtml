@@ -1,0 +1,29 @@
+﻿@model EgitimPlatformu.Models.ViewModels.ErrorViewModel
+@{
+    ViewData["Title"] = "Hata Oluştu";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 text-center">
+            <i class="bi bi-exclamation-triangle-fill text-danger" style="font-size: 5rem;"></i>
+            <h1 class="display-1 text-danger">Hata!</h1>
+            <h2 class="mt-4">Beklenmedik bir sorun oluştu.</h2>
+            <p class="lead mt-3">
+                İsteğiniz işlenirken bir problemle karşılaşıldı. Lütfen daha sonra tekrar deneyin veya sorun devam ederse sistem yöneticisi ile iletişime geçin.
+            </p>
+            @if (Model?.ShowRequestId ?? false)
+            {
+                <p class="mt-4">
+                    <strong class="text-danger">İstek ID:</strong> <code>@Model.RequestId</code>
+                </p>
+                <p>
+                    Bu ID, hatanın takip edilmesine yardımcı olabilir. Lütfen destek ekibimize iletirken bu ID'yi belirtin.
+                </p>
+            }
+            <div class="mt-4">
+                <a asp-controller="Home" asp-action="Index" class="btn btn-primary btn-lg"><i class="bi bi-house-door-fill me-2"></i>Ana Sayfaya Dön</a>
+            </div>
+        </div>
+    </div>
+</div>

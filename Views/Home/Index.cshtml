@@ -1,0 +1,131 @@
+﻿@model IEnumerable<EgitimPlatformu.Models.ViewModels.Course.CourseViewModel>
+@{
+    ViewData["Title"] = "Ana Sayfa";
+    var searchTerm = ViewData["SearchTerm"] as string;
+}
+
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-md-8 offset-md-2">
+            <h1 class="text-center display-5 mb-3">Eğitim Platformuna Hoş Geldiniz!</h1>
+            <p class="lead text-center">
+                Hayalinizdeki becerilere ulaşmak için binlerce kurs arasından size en uygun olanı bulun ve öğrenmeye hemen başlayın.
+            </p>
+            <form asp-controller="Home" asp-action="Index" method="get" class="input-group input-group-lg mt-4">
+                <input type="text" name="searchTerm" class="form-control" placeholder="Hangi alanda kendinizi geliştirmek istersiniz? (Kurs adı, açıklama, eğitmen...)" value="@searchTerm" aria-label="Kurs ara" />
+                <button class="btn btn-primary" type="submit"><i class="bi bi-search"></i> Ara</button>
+            </form>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(searchTerm))
+    {
+        <div class="row mb-3">
+            <div class="col-12">
+                <h4>Arama Sonuçları "@searchTerm"</h4>
+                @if (!Model.Any())
+                {
+                    <p>Aradığınız kriterlere uygun kurs bulunamadı.</p>
+                }
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row mb-3">
+            <div class="col-12">
+                <h2 class="display-6">Popüler Kurslar</h2>
+                <hr />
+            </div>
+        </div>
+    }
+
+
+    @if (Model.Any())
+    {
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            @foreach (var course in Model)
+            {
+                <div class="col">
+                    <div class="card h-100 shadow-sm course-card">
+                        <a asp-controller="Course" asp-action="Details" asp-route-id="@course.Id" class="text-decoration-none">
+                            <img src="@(course.CoverImageUrl ?? "/images/default_course_cover.png")" class="card-img-top" alt="@course.Title" style="height: 200px; object-fit: cover;">
+                        </a>
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">
+                                <a asp-controller="Course" asp-action="Details" asp-route-id="@course.Id" class="text-decoration-none text-dark stretched-link-course">
+                                    @course.Title
+                                </a>
+                            </h5>
+                            <p class="card-text text-muted small flex-grow-1">@course.Description</p>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <small class="text-muted">
+                                    <i class="bi bi-person-fill"></i> @(course.TeacherFullName ?? "Bilinmiyor")
+                                </small>
+                                
+                                <a asp-controller="Course" asp-action="Details" asp-route-id="@course.Id" class="btn btn-sm btn-outline-primary">Detayları Gör</a>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h5 class="text-primary fw-bold mb-0">
+                                    
+                                </h5>
+                                
+                    </div>
+                        </div>
+                        <div class="card-footer text-muted small">
+                            <i class="bi bi-calendar-event"></i> Oluşturulma: @course.CreationDate.ToString("dd MMM yyyy")      
+
+                            <h3>
+
+                                </h3>
+
+
+                            <span class="badge bg-info text-dark">@course.EnrolledStudentCount öğrenci</span>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else if (string.IsNullOrEmpty(searchTerm)) // Arama yapılmadıysa ve hiç kurs yoksa
+    {
+        <div class="text-center mt-5">
+            <i class="bi bi-exclamation-circle" style="font-size: 3rem;"></i>
+            <p class="lead mt-3">Platformumuzda henüz yayınlanmış bir kurs bulunmamaktadır.</p>
+            <p>Lütfen daha sonra tekrar kontrol edin veya bir öğretmen olarak kendi kursunuzu ekleyin!</p>
+            @if (User.Identity != null && User.Identity.IsAuthenticated && User.IsInRole("Ogretmen"))
+            {
+                <a asp-controller="Teacher" asp-action="CreateCourse" class="btn btn-success btn-lg mt-3">
+                    <i class="bi bi-plus-circle-fill me-2"></i>Hemen Kurs Oluştur
+                </a>
+            }
+            else if (User.Identity == null || !User.Identity.IsAuthenticated)
+            {
+                <a asp-controller="Account" asp-action="Register" class="btn btn-info btn-lg mt-3">
+                    <i class="bi bi-person-plus-fill me-2"></i>Öğretmen Olarak Kayıt Ol
+                </a>
+            }
+
+        </div>
+    }
+</div>
+
+@section Styles {
+    <style>
+        .course-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 0.5rem 1rem rgba(0,0,0,.15) !important;
+            transition: transform .2s ease-in-out, box-shadow .2s ease-in-out;
+        }
+
+        .stretched-link-course::after { /* Bootstrap stretched-link'in tüm kartı kaplamasını engellemek için */
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 1;
+            content: "";
+        }
+    </style>
+}

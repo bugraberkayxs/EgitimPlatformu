@@ -1,0 +1,61 @@
+/* Admin Paneli Özel Stilleri */
+body {
+    background-color: #f0f2f5; /* Admin paneli için farklý bir arka plan */
+}
+
+.navbar.fixed-top + .container-fluid { /* fixed-top navbar için içerik boþluðu */
+    padding-top: 56px; /* Navbar yüksekliði kadar, bootstrap default navbar için 56px */
+}
+
+.footer.fixed-bottom {
+    background-color: #343a40 !important; /* bg-dark */
+    font-size: 0.85rem;
+    line-height: 40px; /* Footer yüksekliði */
+    height: 40px;
+}
+
+/* Admin Dashboard Kartlarý için (Home/Index.cshtml'den buraya taþýnabilir) */
+.card .border-left-primary {
+    border-left: .25rem solid #4e73df !important;
+}
+
+.card .border-left-success {
+    border-left: .25rem solid #1cc88a !important;
+}
+
+.card .border-left-info {
+    border-left: .25rem solid #36b9cc !important;
+}
+
+.card .border-left-warning {
+    border-left: .25rem solid #f6c23e !important;
+}
+
+.text-xs {
+    font-size: .7rem;
+}
+
+.text-gray-300 {
+    color: #dddfeb !important;
+}
+
+.text-gray-800 {
+    color: #5a5c69 !important;
+}
+
+.font-weight-bold {
+    font-weight: 700 !important;
+}
+
+/* Admin Tablolarý */
+.table th, .table td {
+    vertical-align: middle;
+}
+
+.table .btn-group-sm .btn {
+    padding: 0.2rem 0.4rem;
+    font-size: 0.8rem;
+}
+
+/* Admin Area için sidebar düþünülebilir, o zaman daha fazla stil gerekir. */
+/* Þimdilik basit bir üst menü var. */

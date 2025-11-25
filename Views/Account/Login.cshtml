@@ -1,0 +1,58 @@
+﻿@model EgitimPlatformu.Models.ViewModels.Account.LoginViewModel
+@{
+    ViewData["Title"] = "Giriş Yap";
+}
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6 col-lg-4">
+        <div class="card shadow-lg">
+            <div class="card-header bg-success text-white text-center">
+                <h3 class="mb-0"><i class="bi bi-box-arrow-in-right me-2"></i>@ViewData["Title"]</h3>
+            </div>
+            <div class="card-body p-4">
+                <p class="text-center text-muted mb-4">Hesabınıza giriş yaparak kurslarınıza erişin.</p>
+                <form asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <div class="form-floating mb-3">
+                        <input asp-for="Email" class="form-control" placeholder="E-posta Adresiniz" />
+                        <label asp-for="Email"></label>
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <input asp-for="Password" class="form-control" placeholder="Şifreniz" />
+                        <label asp-for="Password"></label>
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" asp-for="RememberMe" />
+                            <label class="form-check-label" asp-for="RememberMe">
+                                @Html.DisplayNameFor(m => m.RememberMe)
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-success btn-lg"><i class="bi bi-door-open-fill me-2"></i>Giriş Yap</button>
+                    </div>
+
+                    <div class="text-center mt-4">
+                        @*<p>
+                        <a asp-action="ForgotPassword">Şifrenizi mi unuttunuz?</a>
+                        </p>*@
+                        <p>
+                            Hesabınız yok mu? <a asp-action="Register" asp-route-returnurl="@ViewData["ReturnUrl"]">Hemen Kayıt Olun</a>
+                        </p>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

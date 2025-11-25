@@ -1,0 +1,127 @@
+﻿@* Views/Student/Chat.cshtml veya Views/Teacher/Chat.cshtml *@
+@inject UserManager<User> UserManager
+@inject SignInManager<User> SignInManager
+
+@{
+    ViewData["Title"] = "Mesajlaşma";
+}
+
+@* ... (Sayfanın HTML içeriği aynı kalacak, bir önceki cevabımdaki gibi) ... *@
+<div class="container mt-4 chat-page">
+    <h2 class="mb-4"><i class="bi bi-chat-right-dots-fill me-2"></i>@ViewData["Title"]</h2>
+    <div class="row">
+        <div class="col-md-4 mb-3">
+            <div class="card">
+                <div class="card-header">
+                    <i class="bi bi-people-fill me-1"></i> Kişiler
+                </div>
+                <div id="userList" class="list-group list-group-flush" style="max-height: 60vh; overflow-y: auto;">
+                    <p class="p-3 text-muted text-center">Kişiler yükleniyor...</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-light d-flex justify-content-between align-items-center" id="chatHeader">
+                    <h5 class="mb-0" id="chatWithUserName">Kişi Seçin</h5>
+                    <small class="text-muted" id="chatWithUserStatus"></small>
+                </div>
+                <div class="card-body messages-area" id="messagesArea" style="height: 50vh; overflow-y: auto;">
+                    <p class="text-center text-muted p-5" id="noChatSelected">Sohbet etmek için listeden bir kişi seçin.</p>
+                </div>
+                <div class="card-footer">
+                    <small id="typingIndicator" class="text-muted fst-italic d-block mb-1" style="height: 1.2em;"></small>
+                    <form id="sendMessageForm" class="mt-1">
+                        <div class="input-group">
+                            <input type="text" id="messageInput" class="form-control" placeholder="Mesajınızı yazın..." autocomplete="off" disabled />
+                            <button class="btn btn-primary" type="submit" id="sendButton" disabled>
+                                <i class="bi bi-send-fill"></i> Gönder
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @* YEREL SIGNALR CLIENT JS - Bu yolu kendi wwwroot/lib/microsoft-signalr/ altındaki yapıya göre kontrol edin *@
+    <script src="~/lib/microsoft-signalr/signalr.min.js"></script>
+
+    <script type="text/javascript">
+        const currentSignalRUserId = "@UserManager.GetUserId(User)";
+        @{
+            var userForInfo = await UserManager.GetUserAsync(User);
+            var userFullNameForJs = "Bilinmeyen Kullanıcı";
+            var roleForJs = "Unknown";
+            if (userForInfo != null)
+            {
+                userFullNameForJs = $"{userForInfo.FirstName} {userForInfo.LastName}".Replace("\"", "\\\"");
+                if (await UserManager.IsInRoleAsync(userForInfo, "Ogretmen")) { roleForJs = "Ogretmen"; }
+                else if (await UserManager.IsInRoleAsync(userForInfo, "Ogrenci")) { roleForJs = "Ogrenci"; }
+                else if (await UserManager.IsInRoleAsync(userForInfo, "Admin")) { roleForJs = "Admin"; }
+            }
+        }
+                const currentUserFullName = "@Html.Raw(userFullNameForJs)";
+        const currentUserRole = "@roleForJs";
+
+        console.log("Chat View Initialized - UserID:", currentSignalRUserId, "Role:", currentUserRole, "FullName:", currentUserFullName);
+    </script>
+
+    <script src="~/js/chat.js" asp-append-version="true"></script>
+}
+
+@section Styles {
+    @* ... (Chat.cshtml için olan stiller aynı kalabilir) ... *@
+    <style>
+        .messages-area {
+        }
+
+        .message-bubble {
+            padding: 0.5rem 1rem;
+            border-radius: 1rem;
+            margin-bottom: 0.5rem;
+            max-width: 75%;
+            word-wrap: break-word;
+        }
+
+        .message-sent {
+            background-color: #0d6efd;
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 0.25rem !important;
+        }
+
+        .message-received {
+            background-color: #e9ecef;
+            color: #212529;
+            margin-right: auto;
+            border-bottom-left-radius: 0.25rem !important;
+        }
+
+        .message-meta {
+            font-size: 0.75rem;
+            color: #6c757d;
+        }
+
+        .message-sent .message-meta {
+            color: rgba(255,255,255,0.7);
+        }
+
+        #userList .list-group-item.active {
+            background-color: #0d6efd;
+            color: white;
+            border-color: #0d6efd;
+        }
+
+            #userList .list-group-item.active .text-muted,
+            #userList .list-group-item.active .badge {
+                color: rgba(255,255,255,0.8) !important;
+            }
+
+            #userList .list-group-item.active .badge {
+                background-color: rgba(255,255,255,0.3) !important;
+            }
+    </style>
+}

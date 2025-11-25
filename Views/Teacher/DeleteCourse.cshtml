@@ -1,0 +1,33 @@
+﻿@model EgitimPlatformu.Models.ViewModels.Course.CourseViewModel
+@{
+    ViewData["Title"] = "Kursu Sil";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 text-center">
+            <i class="bi bi-trash3-fill text-danger" style="font-size: 4rem;"></i>
+            <h1 class="mt-3">@ViewData["Title"]: @Model.Title</h1>
+            <p class="lead mt-4">
+                <strong>"@Model.Title"</strong> adlı kursu kalıcı olarak silmek istediğinizden emin misiniz?
+            </p>
+            <p class="text-danger">
+                Bu işlem geri alınamaz. Kursa ait tüm videolar, yorumlar ve öğrenci kayıtları (eğer varsa ve silinmeye ayarlandıysa) da silinecektir.
+            </p>
+            <div class="alert alert-warning mt-3">
+                <strong>Not:</strong> Eğer bu kursa kayıtlı öğrenciler varsa, kursu silmek yerine yayından kaldırmayı düşünebilirsiniz.
+            </div>
+
+            <form asp-action="DeleteCourse" asp-route-id="@Model.Id" method="post" class="mt-4">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Id" />
+                <a asp-action="Dashboard" class="btn btn-outline-secondary btn-lg me-2">
+                    <i class="bi bi-x-lg me-1"></i> İptal
+                </a>
+                <button type="submit" class="btn btn-danger btn-lg">
+                    <i class="bi bi-trash2-fill me-1"></i> Evet, Sil
+                </button>
+            </form>
+        </div>
+    </div>
+</div>

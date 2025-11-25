@@ -1,0 +1,215 @@
+﻿@model EgitimPlatformu.Models.ViewModels.Course.CourseViewModel
+@inject SignInManager<User> SignInManager
+@inject UserManager<User> UserManager
+
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<div class="container mt-5 course-details-page">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="mb-4">
+                <h1 class="display-5 fw-bold">@Model.Title</h1>
+                @if (!string.IsNullOrEmpty(Model.TeacherFullName))
+                {
+                    <div class="d-flex align-items-center text-muted mb-2">
+                        <img src="@(Model.TeacherProfilePictureUrl ?? "/images/default_avatar.png")" alt="@Model.TeacherFullName" class="rounded-circle me-2" style="width: 30px; height: 30px; object-fit: cover;" />
+                        <span>Eğitmen: @Model.TeacherFullName</span>
+                    </div>
+                }
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.CoverImageUrl))
+            {
+                <img src="@Url.Content(Model.CoverImageUrl)" class="img-fluid rounded shadow-sm mb-4" alt="@Model.Title" style="max-height: 400px; width:100%; object-fit: cover;">
+            }
+            else
+            {
+                <img src="/images/default_course_cover.png" class="img-fluid rounded shadow-sm mb-4" alt="Varsayılan Kurs Kapağı" style="max-height: 400px; width:100%; object-fit: cover;">
+            }
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h4 class="card-title">Kurs Açıklaması</h4>
+                    <p class="card-text">@Html.Raw(Model.Description)</p>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">
+                    <h4 class="mb-0">Kurs İçeriği (@(Model.Videos?.Count ?? 0) video)</h4>
+                </div>
+                <div class="list-group list-group-flush">
+                    @if (Model.Videos != null && Model.Videos.Any())
+                    {
+                        foreach (var video in Model.Videos.OrderBy(v => v.Order))
+                        {
+                            <div class="list-group-item">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">
+                                        @if (!string.IsNullOrEmpty(video.VideoUrl))
+                                        {
+                                            <i class="bi bi-play-circle-fill me-2 text-primary"></i>
+                                        }
+                                        else
+                                        {
+                                            <i class="bi bi-lock-fill me-2 text-muted"></i>
+                                        }
+                                        @video.Order. @video.Title
+                                    </h6>
+                                    <small class="text-muted">@video.DurationString</small>
+                                </div>
+                                @if (!string.IsNullOrEmpty(video.Description))
+                                {
+                                    <p class="mb-1 small text-muted">@video.Description</p>
+                                }
+                                @if (string.IsNullOrEmpty(video.VideoUrl) && !Model.IsCurrentUserEnrolled && !Model.CanCurrentUserEdit)
+                                {
+                                    <small class="text-danger d-block"><i class="bi bi-exclamation-circle-fill"></i> Bu videoyu izlemek için kursa kayıt olmalısınız.</small>
+                                }
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="list-group-item">Bu kursa henüz video eklenmemiş.</div>
+                    }
+                </div>
+            </div>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-header">
+                    <h4 class="mb-0">Yorumlar (@(Model.Comments?.Count ?? 0))</h4>
+                </div>
+                <div class="card-body">
+                    @if (SignInManager.IsSignedIn(User) && (Model.IsCurrentUserEnrolled || Model.CanCurrentUserEdit))
+                    {
+                        <form asp-action="AddComment" asp-controller="Course" method="post" class="mb-4">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="CourseId" value="@Model.Id" />
+                            <div class="mb-3">
+                                <textarea name="Text" class="form-control" rows="3" placeholder="Yorumunuzu buraya yazın..." required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Yorum Yap</button>
+                        </form>
+                        <hr />
+                    }
+                    else if (SignInManager.IsSignedIn(User))
+                    {
+                        <div class="alert alert-info">Yorum yapabilmek için bu kursa kayıtlı olmanız gerekmektedir.</div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-warning">Yorumları görmek ve yorum yapabilmek için <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@(Context.Request.Path + Context.Request.QueryString)">giriş yapmanız</a> gerekmektedir.</div>
+                    }
+
+                    @if (Model.Comments != null && Model.Comments.Any())
+                    {
+                        @foreach (var comment in Model.Comments)
+                        {
+                            <div class="d-flex mb-3">
+                                <img src="@(comment.UserProfilePictureUrl ?? "/images/default_avatar.png")" alt="@comment.UserFullName" class="rounded-circle me-3" style="width: 40px; height: 40px; object-fit: cover;" />
+                                <div class="flex-grow-1">
+                                    <h6 class="mt-0 mb-1">@comment.UserFullName <small class="text-muted">- @comment.CommentDate.ToString("dd MMMM yyyy, HH:mm")</small></h6>
+                                    @comment.Text
+                                </div>
+                            </div>
+                        }
+                    }
+                    else if (SignInManager.IsSignedIn(User))
+                    {
+                        <p>Henüz hiç yorum yapılmamış. İlk yorumu siz yapın!</p>
+                    }
+                </div>
+            </div>
+
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm sticky-top" style="top: 20px;">
+                @if (!string.IsNullOrEmpty(Model.CoverImageUrl))
+                {
+                    <img src="@Url.Content(Model.CoverImageUrl)" class="card-img-top" alt="Kurs Kapak Resmi">
+                }
+                else
+                {
+                    <img src="/images/default_course_cover.png" class="card-img-top" alt="Varsayılan Kurs Kapağı">
+                }
+                <div class="card-body">
+                    <h3 class="card-title">
+                        @if (Model.Price == 0)
+                        {
+                            @* <span class="badge bg-success fs-5">ÜCRETSİZ</span>*@
+                        }
+                        else
+                        {
+                            @*@Model.Price.ToString("C", new System.Globalization.CultureInfo("tr-TR"))*@
+                        }
+                    </h3>
+
+                    @if (SignInManager.IsSignedIn(User))
+                    {
+                        if (Model.IsCurrentUserEnrolled)
+                        {
+                            <a asp-controller="Course" asp-action="Watch" asp-route-courseId="@Model.Id" class="btn btn-primary btn-lg w-100 mb-2">
+                                <i class="bi bi-play-btn-fill me-2"></i>İzlemeye Devam Et
+                            </a>
+                            <p class="text-success text-center small"><i class="bi bi-check-circle-fill"></i> Bu kursa kayıtlısınız.</p>
+                        }
+                        else if (Model.CanCurrentUserEdit)
+                        {
+                            <a asp-controller="Course" asp-action="Watch" asp-route-courseId="@Model.Id" class="btn btn-info btn-lg w-100 mb-2">
+                                <i class="bi bi-play-btn-fill me-2"></i>Videoları Görüntüle (Sahip)
+                            </a>
+                        }
+                        else // Giriş yapmış, kursa kayıtlı değil ve kursun sahibi/admini değil
+                        {
+                            // "Kursa Kayıt Ol" butonu doğrudan Enroll action'ına POST yapar
+                            <form asp-controller="Course" asp-action="Enroll" asp-route-courseId="@Model.Id" method="post">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-success btn-lg w-100 mb-2">
+                                    <i class="bi bi-person-check-fill me-2"></i>Kursa Kayıt Ol
+                                </button>
+                            </form>
+                            @* İLERİDE GERÇEK ÖDEME EKLENİRSE, BU BUTON Checkout'a YÖNLENDİREBİLİR:
+                    if (Model.Price > 0) {
+                    <a asp-controller="Course" asp-action="Checkout" asp-route-courseId="@Model.Id" class="btn btn-warning btn-lg w-100 mt-2">
+                    <i class="bi bi-credit-card-fill me-2"></i>Satın Al (Ödeme Adımına Git)
+                    </a>
+                    }
+                    *@
+                        }
+                    }
+                    else // Hiç giriş yapmamış
+                    {
+                        <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@(Context.Request.Path + Context.Request.QueryString)" class="btn btn-success btn-lg w-100 mb-2">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>Kayıt Olmak/Giriş Yapmak İçin
+                        </a>
+                    }
+
+                    <hr />
+                    <h5 class="mt-3">Kurs Bilgileri</h5>
+                    <ul class="list-unstyled mt-3 mb-0 course-meta">
+                        <li><i class="bi bi-camera-video-fill text-muted me-2"></i> @(Model.Videos?.Count ?? 0) Video</li>
+                        <li><i class="bi bi-people-fill text-muted me-2"></i> @Model.EnrolledStudentCount Kayıtlı Öğrenci</li>
+                        <li><i class="bi bi-calendar-check-fill text-muted me-2"></i> Oluşturulma: @Model.CreationDate.ToString("dd MMMM yyyy")</li>
+                        <li><i class="bi bi-arrow-clockwise text-muted me-2"></i> Son Güncelleme: @Model.LastUpdatedDate.ToString("dd MMMM yyyy, HH:mm")</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .course-meta li {
+            margin-bottom: 0.5rem;
+        }
+
+        .course-meta i {
+            width: 20px;
+        }
+    </style>
+}

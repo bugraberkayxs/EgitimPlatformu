@@ -1,0 +1,89 @@
+﻿@model EgitimPlatformu.Models.ViewModels.Course.CourseVideoViewModel
+@{
+    ViewData["Title"] = "Videoyu Düzenle: " + Model.Title;
+    var courseTitle = ViewBag.CourseTitle as string;
+}
+
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h1 class="mb-0"><i class="bi bi-camera-reels-fill me-2"></i>@ViewData["Title"]</h1>
+                    <small class="text-muted">Kurs: @courseTitle</small>
+                </div>
+                <a asp-action="ManageCourseVideos" asp-route-courseId="@Model.CourseId" class="btn btn-sm btn-outline-secondary">
+                    <i class="bi bi-arrow-left-circle me-1"></i> Video Listesine Geri Dön
+                </a>
+            </div>
+
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <form asp-action="EditCourseVideo" asp-route-videoId="@Model.Id" method="post" enctype="multipart/form-data">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                        <input type="hidden" asp-for="Id" />
+                        <input type="hidden" asp-for="CourseId" />
+                        <input type="hidden" asp-for="VideoUrl" /> @* Mevcut video URL'sini korumak veya göstermek için *@
+
+                        <div class="form-floating mb-3">
+                            <input asp-for="Title" class="form-control" placeholder="Video Başlığı" />
+                            <label asp-for="Title"></label>
+                            <span asp-validation-for="Title" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Description" class="form-label">Video Açıklaması (Opsiyonel)</label>
+                            <textarea asp-for="Description" class="form-control" rows="3" placeholder="Video hakkında kısa bilgi..."></textarea>
+                            <span asp-validation-for="Description" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="VideoFile" class="form-label">Yeni Video Dosyası Yükle (Değiştirmek İsterseniz - MP4)</label>
+                            <input asp-for="VideoFile" type="file" class="form-control" accept="video/mp4" />
+                            <span asp-validation-for="VideoFile" class="text-danger small"></span>
+                            @if (!string.IsNullOrEmpty(Model.VideoUrl))
+                            {
+                                <div class="mt-2">
+                                    <small class="text-muted">Mevcut Video: <a href="@Url.Content(Model.VideoUrl)" target="_blank">@Model.VideoUrl.Split('/').LastOrDefault()</a></small>
+                                    <video width="200" controls class="mt-1 d-block" preload="metadata">
+                                        <source src="@Url.Content(Model.VideoUrl)#t=5" type="video/mp4"> @* #t=5 ile 5. saniyeden bir frame gösterir *@
+                                    </video>
+                                </div>
+                            }
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-floating mb-3">
+                                    <input asp-for="Order" type="number" class="form-control" placeholder="Sıra Numarası" />
+                                    <label asp-for="Order">Sıra No</label>
+                                    <span asp-validation-for="Order" class="text-danger small"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating mb-3">
+                                    <input asp-for="DurationString" class="form-control" placeholder="Süre (HH:MM:SS)" />
+                                    <label asp-for="DurationString">Süre (sa:dk:sn)</label>
+                                    <span asp-validation-for="DurationString" class="text-danger small"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a asp-action="ManageCourseVideos" asp-route-courseId="@Model.CourseId" class="btn btn-outline-secondary me-md-2">
+                                <i class="bi bi-x-circle me-1"></i>İptal
+                            </a>
+                            <button type="submit" class="btn btn-primary"><i class="bi bi-save-fill me-1"></i>Değişiklikleri Kaydet</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

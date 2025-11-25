@@ -1,0 +1,231 @@
+/* Please see documentation at https://learn.microsoft.com/aspnet/core/client-side/bundling-and-minification
+for details on configuring this project to bundle and minify static web assets. */
+
+html {
+    font-size: 14px; /* Temel font boyutu */
+    position: relative;
+    min-height: 100%;
+}
+
+body {
+    margin-bottom: 60px; /* Footer yüksekliði kadar */
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    line-height: 1.6;
+    background-color: #f8f9fa; /* Açýk gri arka plan */
+    color: #333;
+}
+
+.footer {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    white-space: nowrap;
+    line-height: 60px; /* Footer yüksekliði, body margin-bottom ile ayný olmalý */
+    background-color: #e9ecef; /* Footer için biraz daha koyu bir gri */
+}
+
+/* Navbar Stilleri */
+.navbar {
+    transition: background-color 0.3s ease-in-out;
+}
+
+.navbar-brand {
+    font-weight: bold;
+    font-size: 1.5rem;
+}
+
+.nav-link {
+    transition: color 0.2s ease-in-out;
+}
+
+    .nav-link:hover,
+    .nav-link.active {
+        color: #ffffff !important; /* Aktif ve hover linkler için beyaz */
+    }
+
+.navbar-dark .navbar-nav .nav-link.active,
+.navbar-dark .navbar-nav .show > .nav-link {
+    font-weight: 500;
+}
+
+
+/* Kart Stilleri (Genel) */
+.card {
+    border: none; /* Kart kenarlýklarýný kaldýrabilir veya inceltebiliriz */
+    transition: box-shadow 0.3s ease-in-out;
+}
+
+    .card:hover {
+        /* box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important; */ /* _Layout.cshtml'de tanýmlý olan global hover yerine daha spesifik olabilir */
+    }
+
+.card-header {
+    font-weight: 500;
+}
+
+/* Buton Stilleri */
+.btn {
+    border-radius: 0.25rem; /* Hafif yuvarlak köþeler */
+    font-weight: 500;
+    padding: 0.5rem 1rem;
+    transition: all 0.2s ease-in-out;
+}
+
+.btn-primary {
+    background-color: #007bff; /* Bootstrap primary */
+    border-color: #007bff;
+}
+
+    .btn-primary:hover {
+        background-color: #0056b3;
+        border-color: #0056b3;
+    }
+
+.btn-lg {
+    padding: 0.75rem 1.5rem;
+    font-size: 1.1rem;
+}
+
+
+/* Form Elemanlarý */
+.form-control:focus,
+.form-select:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 0 0.25rem rgba(0, 123, 255, 0.25);
+}
+
+.form-floating > label {
+    color: #6c757d; /* Placeholder etiket rengi */
+}
+
+/* Özel Kurs Kartý Stilleri (Home/Index.cshtml'den buraya taþýnabilir) */
+.course-card {
+    /* border: 1px solid #e0e0e0; */ /* Hafif kenarlýk */
+}
+
+    .course-card .card-img-top {
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .course-card .card-title a {
+        color: #212529; /* Koyu baþlýk rengi */
+        text-decoration: none;
+    }
+
+        .course-card .card-title a:hover {
+            color: #0056b3; /* Hover'da mavi */
+        }
+
+/* Stretched link'in tüm kartý kaplamasýný engellemek için */
+/* Home/Index.cshtml'de tanýmlý, burada tekrar tanýmlamaya gerek yok veya oradan kaldýrýlýp buraya alýnabilir. */
+.stretched-link-course::after {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1; /* Butonlarýn týklanabilir kalmasý için */
+    pointer-events: auto;
+    content: "";
+    background-color: rgba(0,0,0,0); /* Týklanabilir alaný görünür yapar (debug için) */
+}
+
+
+/* Helper Sýnýflarý */
+.text-xs {
+    font-size: .8rem;
+}
+
+.sticky-top {
+    z-index: 1020; /* Navbar'ýn altýnda kalmamasý için */
+}
+
+/* Alert Mesajlarý için ek stil */
+.alert {
+    border-left-width: 5px;
+}
+
+.alert-success {
+    border-left-color: #198754;
+}
+
+.alert-danger {
+    border-left-color: #dc3545;
+}
+
+.alert-warning {
+    border-left-color: #ffc107;
+}
+
+.alert-info {
+    border-left-color: #0dcaf0;
+}
+
+/*
+    Admin Paneli için özel stiller admin.site.css'e eklenecek.
+    Bu dosya genel site için.
+*/
+
+/* Chat sayfasý için genel stiller (chat.js'deki stiller daha spesifik olabilir) */
+.chat-page .messages-area {
+    border: 1px solid #dee2e6;
+    border-radius: 0.25rem;
+    padding: 1rem;
+}
+
+.chat-page #userList .list-group-item {
+    cursor: pointer;
+}
+
+/* Profil Resmi Stilleri */
+.profile-picture-nav {
+    width: 30px;
+    height: 30px;
+    object-fit: cover;
+    border: 1px solid #fff; /* Navbar üzerinde daha iyi görünmesi için */
+}
+
+.profile-picture-comment {
+    width: 45px;
+    height: 45px;
+    object-fit: cover;
+}
+
+.profile-picture-reply {
+    width: 35px;
+    height: 35px;
+    object-fit: cover;
+}
+
+.profile-picture-page {
+    width: 180px;
+    height: 180px;
+    object-fit: cover;
+    border: 3px solid #dee2e6;
+}
+
+/* Video Ýzleme Sayfasý */
+.video-watch-page video::-webkit-media-controls-panel {
+    /* Video kontrol panelinin arkaplan rengi gibi özelleþtirmeler (tarayýcýya göre deðiþir) */
+}
+
+.video-watch-page video::-webkit-media-controls-play-button {
+    /* Play butonu stili */
+}
+
+/* Responsive Font Boyutlarý (Opsiyonel) */
+@media (min-width: 768px) {
+    html {
+        font-size: 16px;
+    }
+}
+
+@media (min-width: 992px) {
+    .display-5 { /* Baþlýklarýn büyük ekranlarda daha iyi görünmesi için */
+        font-size: 2.8rem;
+    }
+
+    .display-6 {
+        font-size: 2.3rem;
+    }
+}

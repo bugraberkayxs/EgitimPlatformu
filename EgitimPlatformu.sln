@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.8.34316.72
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EgitimPlatformu", "EgitimPlatformu.csproj", "{FC7E4CAD-2D80-4DDD-93D3-1832326C165B}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{FC7E4CAD-2D80-4DDD-93D3-1832326C165B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FC7E4CAD-2D80-4DDD-93D3-1832326C165B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FC7E4CAD-2D80-4DDD-93D3-1832326C165B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FC7E4CAD-2D80-4DDD-93D3-1832326C165B}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {E42C497E-28E0-42C3-B93C-6A1F5C8993C1}
+	EndGlobalSection
+EndGlobal

@@ -1,0 +1,40 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using EgitimPlatformu.Models.Entities
+
+@inject SignInManager<User> SignInManager
+@inject UserManager<User> UserManager
+
+<ul class="navbar-nav">
+@if (SignInManager.IsSignedIn(User))
+{
+    var currentUser = await UserManager.GetUserAsync(User);
+    var userFullName = (currentUser != null && !string.IsNullOrWhiteSpace(currentUser.FirstName)) ? $"{currentUser.FirstName} {currentUser.LastName}" : User.Identity?.Name;
+    var profilePictureUrl = currentUser?.ProfilePictureUrl ?? "/images/default_avatar.png"; // Varsayılan avatar
+
+    <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle text-white" href="#" id="navbarDropdownUserMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <img src="@profilePictureUrl" alt="Profil Resmi" class="rounded-circle me-1" style="width: 30px; height: 30px; object-fit: cover;" />
+            Merhaba, @userFullName!
+        </a>
+        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdownUserMenu">
+            <li><a class="dropdown-item" asp-area="" asp-controller="Account" asp-action="Profile" title="Profilim"><i class="bi bi-person-circle me-2"></i>Profilim</a></li>
+            <li><a class="dropdown-item" asp-area="" asp-controller="Account" asp-action="ChangePassword" title="Şifre Değiştir"><i class="bi bi-key-fill me-2"></i>Şifre Değiştir</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li>
+                <form class="dropdown-item p-0" asp-area="" asp-controller="Account" asp-action="Logout" method="post" id="logoutForm">
+                     <button type="submit" class="nav-link btn btn-link text-dark w-100 text-start ps-3"><i class="bi bi-box-arrow-right me-2"></i>Çıkış Yap</button>
+                </form>
+            </li>
+        </ul>
+    </li>
+}
+else
+{
+    <li class="nav-item">
+        <a class="nav-link" asp-area="" asp-controller="Account" asp-action="Register" title="Kayıt Ol"><i class="bi bi-person-plus-fill"></i> Kayıt Ol</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" asp-area="" asp-controller="Account" asp-action="Login" title="Giriş Yap"><i class="bi bi-box-arrow-in-right"></i> Giriş Yap</a>
+    </li>
+}
+</ul>

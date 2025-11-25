@@ -1,0 +1,229 @@
+﻿@model IEnumerable<EgitimPlatformu.Models.ViewModels.Course.CourseViewModel>
+@{
+    ViewData["Title"] = "Kurs Yönetimi (Admin)"; // Başlığı güncelledim
+    var currentFilter = ViewData["CurrentFilter"] as string;
+    var searchTerm = ViewData["SearchTerm"] as string;
+}
+
+<div class="container-fluid pt-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="display-6"><i class="bi bi-journals me-2"></i>@ViewData["Title"]</h1>
+        <div>
+            <a asp-area="" asp-controller="Teacher" asp-action="CreateCourse" class="btn btn-success">
+                <i class="bi bi-plus-circle-fill me-1"></i> Yeni Kurs Ekle
+            </a>
+        </div>
+    </div>
+
+    @* Filtreleme Formu (Aynı kalabilir) *@
+    <div class="card shadow-sm mb-3">
+        @* ... (form içeriği aynı) ... *@
+    </div>
+
+
+    @if (Model.Any())
+    {
+        <div class="card shadow-sm">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">Kurs Listesi (@Model.Count() sonuç)</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover table-striped mb-0 align-middle">
+                    <thead class="table-dark">
+                        <tr>
+                            <th scope="col">ID</th>
+                            <th scope="col">Başlık</th>
+                            <th scope="col">Eğitmen</th>
+                            <th scope="col" class="text-center">Öğrenci Sayısı</th> @* <<--- BU SÜTUNU GÜNCELLEYECEĞİZ *@
+                            @*<th scope="col" class="text-center">Fiyat</th>*@
+                            <th scope="col" class="text-center">Yayın Durumu</th>
+                            <th scope="col" class="text-center">Onay Durumu</th>
+                            <th scope="col" style="width: 18%;">İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var course in Model)
+                        {
+                            <tr>
+                                <td>@course.Id</td>
+                                <td>
+                                    <a asp-action="Details" asp-route-id="@course.Id" class="fw-bold">@course.Title</a>
+                                </td>
+                                <td>@course.TeacherFullName</td>
+                                <td class="text-center">
+                                    @* ÖĞRENCİ SAYISI SÜTUNU GÜNCELLENDİ *@
+                                    @if (course.EnrolledStudentCount > 0)
+                                    {
+                                        <a href="#" class="badge bg-primary rounded-pill text-decoration-none view-enrolled-students"
+                                           data-bs-toggle="modal" data-bs-target="#enrolledStudentsModal"
+                                           data-course-id="@course.Id" data-course-title="@course.Title">
+                                            @course.EnrolledStudentCount <i class="bi bi-people-fill ms-1"></i>
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary rounded-pill">@course.EnrolledStudentCount</span>
+                                    }
+                                </td>
+                                @*<td class="text-center">
+                                    @if (course.Price == 0)
+                                    {
+                                        <span class="badge bg-success">Ücretsiz</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-info text-dark">@course.Price.ToString("C2")</span>
+                                    }
+						</td>*@
+                                <td class="text-center">
+                                    @if (course.IsPublished)
+                                    {
+                                        <span class="badge bg-success"><i class="bi bi-check-circle-fill"></i> Yayında</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning text-dark"><i class="bi bi-pause-circle-fill"></i> Değil</span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    @if (course.IsApproved)
+                                    {
+                                        <span class="badge bg-primary"><i class="bi bi-patch-check-fill"></i> Onaylı</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger"><i class="bi bi-hourglass-split"></i> Bekliyor</span>
+                                    }
+                                </td>
+                                <td>
+                                    @* ... (İşlemler butonları aynı kalabilir) ... *@
+                                    <div class="btn-group btn-group-sm">
+                                        <a asp-action="Details" asp-route-id="@course.Id" class="btn btn-outline-info" title="Detaylar"><i class="bi bi-eye-fill"></i></a>
+                                        @if (!course.IsApproved && course.IsPublished)
+                                        {
+                                            <form asp-action="ApproveCourse" asp-route-id="@course.Id" method="post" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn btn-outline-success" title="Kursu Onayla"><i class="bi bi-check-lg"></i></button>
+                                            </form>
+                                        }
+                                        <form asp-action="TogglePublishStatus" asp-route-id="@course.Id" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            @if (course.IsPublished)
+                                            {
+                                                <button type="submit" class="btn btn-outline-warning" title="Yayından Kaldır"><i class="bi bi-toggle-off"></i></button>
+                                            }
+                                            else
+                                            {
+                                                <button type="submit" class="btn btn-outline-success" title="Yayınla" @(!course.IsApproved ? "disabled" : "")><i class="bi bi-toggle-on"></i></button>
+                                            }
+                                        </form>
+                                        <a asp-area="" asp-controller="Teacher" asp-action="EditCourse" asp-route-id="@course.Id" class="btn btn-outline-primary" title="Düzenle"><i class="bi bi-pencil-square"></i></a>
+                                        <a asp-area="" asp-controller="Teacher" asp-action="DeleteCourse" asp-route-id="@course.Id" class="btn btn-outline-danger" title="Sil"><i class="bi bi-trash3-fill"></i></a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="text-center mt-4 alert alert-warning">
+            <p class="mb-0">Filtre kriterlerinize uygun kurs bulunamadı veya platformda hiç kurs yok.</p>
+        </div>
+    }
+</div>
+
+<div class="modal fade" id="enrolledStudentsModal" tabindex="-1" aria-labelledby="enrolledStudentsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="enrolledStudentsModalLabel">Kayıtlı Öğrenciler</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <h6 id="modalCourseTitle" class="mb-3 text-primary"></h6>
+                <div id="enrolledStudentsListContainer">
+                    <p class="text-center text-muted">Öğrenciler yükleniyor...</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Kapat</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // KAYITLI ÖĞRENCİLERİ GÖSTERME MODALI İÇİN JAVASCRIPT (Teacher/Dashboard.cshtml'deki ile AYNI)
+            var enrolledStudentsModal = document.getElementById('enrolledStudentsModal');
+            var modalCourseTitleElement = document.getElementById('modalCourseTitle');
+            var studentListContainer = document.getElementById('enrolledStudentsListContainer');
+
+            if (enrolledStudentsModal && modalCourseTitleElement && studentListContainer) {
+                enrolledStudentsModal.addEventListener('show.bs.modal', async function (event) {
+                    var button = event.relatedTarget;
+                    var courseId = button.getAttribute('data-course-id');
+                    var courseTitle = button.getAttribute('data-course-title');
+
+                    modalCourseTitleElement.textContent = "'" + courseTitle + "' Kursuna Kayıtlı Öğrenciler Listesi";
+                    studentListContainer.innerHTML = '<div class="text-center"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Yükleniyor...</span></div><p class="mt-2 text-muted">Öğrenciler yükleniyor...</p></div>';
+
+                    try {
+                        // API endpoint'imiz /Teacher/GetEnrolledStudents/{courseId} şeklinde olduğu için bu URL'i kullanıyoruz.
+                        // Eğer Admin Area için ayrı bir API olsaydı onu kullanırdık.
+                        const response = await fetch(`/Teacher/GetEnrolledStudents/${courseId}`);
+                        if (!response.ok) {
+                            let errorMsg = `Öğrenci listesi alınamadı. Sunucu hatası: ${response.status}`;
+                            try {
+                                const errorData = await response.json();
+                                errorMsg = errorData?.message || errorMsg;
+                            } catch (e) { /* JSON parse hatası olabilir, ana mesajı kullan */ }
+                            throw new Error(errorMsg);
+                        }
+                        const students = await response.json();
+
+                        if (students && students.length > 0) {
+                            let tableHtml = `
+                                        <div class="table-responsive">
+                                            <table class="table table-sm table-striped table-hover">
+                                                <thead class="table-light">
+                                                    <tr>
+                                                        <th>Profil</th>
+                                                        <th>Adı Soyadı</th>
+                                                        <th>Email</th>
+                                                        <th>Kayıt Tarihi</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>`;
+                            students.forEach(student => {
+                                tableHtml += `<tr>
+                                                        <td><img src="${student.profilePictureUrl || '/images/default_avatar.png'}" alt="${student.fullName}" class="rounded-circle" style="width:30px; height:30px; object-fit:cover;" /></td>
+                                                        <td>${student.fullName || 'N/A'}</td>
+                                                        <td>${student.email || 'N/A'}</td>
+                                                        <td>${student.enrollmentDate || 'N/A'}</td>
+                                                     </tr>`;
+                            });
+                            tableHtml += '</tbody></table></div>';
+                            studentListContainer.innerHTML = tableHtml;
+                        } else {
+                            studentListContainer.innerHTML = '<p class="text-center text-muted my-3">Bu kursa henüz kayıtlı öğrenci bulunmamaktadır.</p>';
+                        }
+                    } catch (error) {
+                        console.error("Error fetching or displaying enrolled students for admin:", error);
+                        studentListContainer.innerHTML = `<p class="text-center text-danger my-3">Öğrenci listesi yüklenirken bir hata oluştu: ${error.message}</p>`;
+                    }
+                });
+
+                enrolledStudentsModal.addEventListener('hidden.bs.modal', function () {
+                    modalCourseTitleElement.textContent = "Kayıtlı Öğrenciler";
+                    studentListContainer.innerHTML = '<p class="text-center text-muted">Öğrenciler yükleniyor...</p>';
+                });
+            }
+        });
+    </script>
+}

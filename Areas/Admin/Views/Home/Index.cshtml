@@ -1,0 +1,193 @@
+﻿@model EgitimPlatformu.Models.ViewModels.Admin.AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="container-fluid pt-3">
+    <h1 class="display-6 mb-4"><i class="bi bi-speedometer2 me-2"></i>@ViewData["Title"]</h1>
+
+    <div class="row">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Toplam Kurs</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.TotalCourses</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-journals fs-2 text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Yayındaki Kurslar</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.PublishedCourses</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-broadcast fs-2 text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Toplam Öğrenci</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.TotalStudents</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-mortarboard-fill fs-2 text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Onay Bekleyen Kurslar</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.PendingApprovalCourses</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-hourglass-split fs-2 text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary"><i class="bi bi-patch-check-fill me-1"></i> Onay Bekleyen Kurslar (@Model.CoursesAwaitingApproval.Count)</h6>
+                    <a asp-area="Admin" asp-controller="Course" asp-action="Index" asp-route-statusFilter="pending" class="btn btn-sm btn-outline-primary">Tümünü Gör <i class="bi bi-arrow-right-short"></i></a>
+                </div>
+                <div class="card-body" style="max-height: 300px; overflow-y: auto;">
+                    @if (Model.CoursesAwaitingApproval.Any())
+                    {
+                        <ul class="list-group list-group-flush">
+                            @foreach (var course in Model.CoursesAwaitingApproval)
+                            {
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <a asp-area="Admin" asp-controller="Course" asp-action="Details" asp-route-id="@course.Id">@course.Title</a>
+                                        <small class="d-block text-muted">Eğitmen: @course.TeacherFullName</small>
+                                    </div>
+                                    <form asp-area="Admin" asp-controller="Course" asp-action="ApproveCourse" asp-route-id="@course.Id" method="post" class="ms-2">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-success" title="Onayla"><i class="bi bi-check-lg"></i></button>
+                                    </form>
+                                </li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+                        <p class="text-muted text-center mt-3">Onay bekleyen kurs bulunmuyor.</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary"><i class="bi bi-clock-history me-1"></i> Son Eklenen Kurslar (@Model.RecentCourses.Count)</h6>
+                    <a asp-area="Admin" asp-controller="Course" asp-action="Index" class="btn btn-sm btn-outline-primary">Tümünü Gör <i class="bi bi-arrow-right-short"></i></a>
+                </div>
+                <div class="card-body" style="max-height: 300px; overflow-y: auto;">
+                    @if (Model.RecentCourses.Any())
+                    {
+                        <ul class="list-group list-group-flush">
+                            @foreach (var course in Model.RecentCourses)
+                            {
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <a asp-area="Admin" asp-controller="Course" asp-action="Details" asp-route-id="@course.Id">@course.Title</a>
+                                        <small class="d-block text-muted">
+                                            @course.CreationDate.ToString("dd MMM, HH:mm") -
+                                            @if (course.IsApproved)
+                                            {
+                                                <span class="text-success">Onaylı</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-danger">Onay Bekliyor</span>
+                                            }
+                                            @if (course.IsPublished)
+                                            {
+                                                <span class="text-success ms-1">Yayında</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-warning ms-1">Yayında Değil</span>
+                                            }
+                                        </small>
+                                    </div>
+                                    <a asp-area="Admin" asp-controller="Course" asp-action="Details" asp-route-id="@course.Id" class="btn btn-sm btn-outline-info" title="Detay"><i class="bi bi-eye-fill"></i></a>
+                                </li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+                        <p class="text-muted text-center mt-3">Henüz hiç kurs eklenmemiş.</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .card .border-left-primary {
+            border-left: .25rem solid #4e73df !important;
+        }
+
+        .card .border-left-success {
+            border-left: .25rem solid #1cc88a !important;
+        }
+
+        .card .border-left-info {
+            border-left: .25rem solid #36b9cc !important;
+        }
+
+        .card .border-left-warning {
+            border-left: .25rem solid #f6c23e !important;
+        }
+
+        .text-xs {
+            font-size: .7rem;
+        }
+
+        .text-gray-300 {
+            color: #dddfeb !important;
+        }
+
+        .text-gray-800 {
+            color: #5a5c69 !important;
+        }
+
+        .font-weight-bold {
+            font-weight: 700 !important;
+        }
+    </style>
+}
